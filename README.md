@@ -1,5 +1,7 @@
 # EcoRecover AI
 
+[Try the live demo](https://gogikarganesh1-tech.github.io/EcoRecover-AI/)
+
 EcoRecover AI is a demo that classifies everyday waste using simple material and condition rules. The dashboard shows analyzed weight, estimated recoverable weight, recovery rate, and past results.
 
 ## Try it
