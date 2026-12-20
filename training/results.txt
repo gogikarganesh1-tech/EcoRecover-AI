@@ -1,0 +1,15 @@
+Images 2524 holdout 502 v2 matches (including shared paper/cardboard) 47
+              precision    recall  f1-score   support
+
+   cardboard      0.906     0.963     0.933        80
+       glass      0.881     0.899     0.890        99
+       metal      0.889     0.780     0.831        82
+       paper      0.887     0.932     0.909       118
+     plastic      0.861     0.906     0.883        96
+       trash      0.842     0.593     0.696        27
+
+    accuracy                          0.882       502
+   macro avg      0.878     0.846     0.857       502
+weighted avg      0.882     0.882     0.880       502
+
+>=0.70 414 correct 392

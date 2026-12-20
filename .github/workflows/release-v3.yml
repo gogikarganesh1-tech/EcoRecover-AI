@@ -1,0 +1,17 @@
+name: Release EcoRecover AI 3.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v3.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v3.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "EcoRecover AI 3.0.0" --notes "Open [EcoRecover AI](https://gogikarganesh1-tech.github.io/EcoRecover-AI/) for on-device material suggestions, camera and batch input, English, Telugu and Hindi, offline access, recovery confirmations, scrap calculations, maps and export tools. Existing local profiles remain supported. Cloud login is disabled pending configuration. Always confirm AI suggestions. See [testing and limitations](https://github.com/gogikarganesh1-tech/EcoRecover-AI/blob/$GITHUB_SHA/TESTING.md)."
