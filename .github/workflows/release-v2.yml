@@ -1,0 +1,18 @@
+name: Publish EcoRecover AI v2.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v2.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish version 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "EcoRecover AI 2.0.0" \
+            --notes "Try https://gogikarganesh1-tech.github.io/EcoRecover-AI/ for on-device photo suggestions, guest and local profiles, material charts, history management and printable reports. Confirm AI suggestions manually. Values and emissions are illustrative. Profiles stay in your browser."

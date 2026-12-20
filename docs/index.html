@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore recovery options for everyday waste.">
+  <meta name="description" content="Scan an item or enter it by hand to find its next use.">
   <meta name="theme-color" content="#214e3a">
-  <title>EcoRecover AI · Waste recovery dashboard</title>
+  <title>EcoRecover AI · Waste recovery</title>
   <link rel="icon" href="./static/assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./static/css/style.css">
+  <link rel="stylesheet" href="./static/css/style.css?v=2">
   <script src="./static/js/rules.js" defer></script>
-  <script src="./static/js/script.js" defer></script>
+  <script src="./static/js/script.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="nav-shell">
       <a class="brand" href="#" aria-label="EcoRecover AI dashboard"><span class="brand-mark" data-icon="recycle"></span><span>EcoRecover <b>AI</b></span></a>
-      <div class="identity"><span class="local"><span class="dot"></span>Local workspace</span></div>
+      <div class="identity"><button class="text-btn" id="account">Sign in</button></div>
     </div>
   </header>
 
@@ -26,9 +26,9 @@
       <section class="hero" aria-labelledby="dashboard-title">
         <div class="hero-art" role="img" aria-label="An illustrated recycling bin, cardboard box, and bottle among green hills"></div>
         <div class="hero-copy">
-          <span class="demo-tag"><i data-icon="sprout"></i> Rule-based demo</span>
-          <h1 id="dashboard-title">Waste recovery dashboard</h1>
-          <p>Explore recovery options for everyday waste.</p>
+          <span class="demo-tag"><i data-icon="sprout"></i> AI-assisted sorting</span>
+          <h1 id="dashboard-title">Waste recovery</h1>
+          <p>Scan an item or enter it by hand to find its next use.</p>
           <button class="button primary" id="new-analysis"><i data-icon="plus"></i> New analysis</button>
         </div>
       </section>
@@ -39,7 +39,7 @@
         <article class="metric"><div class="metric-top"><span class="metric-icon lilac"><i data-icon="pie"></i></span><h2>Recovery rate</h2></div><div class="metric-value"><strong id="recovery-rate">0</strong><span>%</span></div><p>Share of analyzed weight</p></article>
       </div>
 
-      <div>
+      <div class="dashboard-grid">
         <section id="analyzer" class="panel analyzer" aria-labelledby="analyzer-title">
           <div class="section-title"><span class="section-icon"><i data-icon="flask"></i></span><h2 id="analyzer-title">Waste analyzer</h2></div>
           <p class="intro">Add an item to see its recovery potential.</p>
@@ -49,9 +49,10 @@
           </div>
           <form id="waste-form">
             <div id="photo-section" hidden>
-              <label class="drop-zone" id="drop-zone" for="photo"><i data-icon="upload"></i><span><b>Choose an image</b> or drop it here<small>JPG, PNG or WebP · Up to 5 MB</small></span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+              <label class="camera">Take a photo<input type="file" accept="image/*" capture="environment" id="camera"></label>
+              <p id="prediction" role="status"></p><label class="drop-zone" id="drop-zone" for="photo"><i data-icon="upload"></i><span><b>Choose an image</b> or drop it here<small>JPG, PNG or WebP · Up to 5 MB</small></span><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
               <div class="photo-preview" id="photo-preview" hidden><img id="preview-img" alt="Selected waste item"><div><strong id="photo-name"></strong><button type="button" id="remove-photo" class="text-btn">Remove image</button></div></div>
-              <p class="field-help">Choose the material and condition you see in the photo. These selections determine the result.</p>
+              <p class="field-help">Photos stay on this device. AI runs locally. Your selections decide the result.</p>
               <p id="photo-error" class="error" role="alert" hidden></p>
             </div>
             <div class="field-row">
@@ -63,15 +64,24 @@
           </form>
           <section id="result" class="result" hidden tabindex="-1" aria-label="Analysis result"></section>
         </section>
-      </div>
+        <aside class="panel impact"><h2>Material breakdown</h2><div id="chart"></div>
+        <small>Illustrative recycling value &amp; avoided emissions</small>
+        <h2 id="estimate"></h2><details><summary>How estimates work</summary>Example ₹ and kg CO₂e per recyclable kg only. Plastic 15 / 1.5, paper 10 / 1, metal 25 / 2, glass 2 / 0.3. These are demo assumptions. Actual rates and impact vary.</details>
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=recycling+centres+near+me">Nearby recycling centres ↗</a>
+        </aside></div>
       <section class="panel history" aria-labelledby="history-title">
         <div class="section-title"><span class="section-icon"><i data-icon="history"></i></span><h2 id="history-title">Analysis history</h2></div>
-        <div id="history-content"></div>
+        <button id="report" class="text-btn">Print / Save PDF</button><div id="history-content"></div>
       </section>
     </div>
 
     <div id="toast" class="toast" role="status" hidden></div>
   </main>
   <footer class="shell"><span><i data-icon="sprout"></i>EcoRecover AI</span><small>Rule-based waste recovery</small></footer>
-</body>
+<dialog id="login" class="panel"><form id="unlock"><fieldset><h2>Local profile</h2><p>Guest mode is active. Profiles stay in this browser. Clearing site data deletes them. No password reset.</p>
+<label class="field">Name<input id="username" required pattern="[a-zA-Z0-9_]{2,30}" title="2–30 letters, digits or underscores" autocomplete="username"></label>
+<label class="field">Password (10+ characters)<input id="password" autocomplete="current-password" type="password" required minlength="10"></label>
+<p role="alert" id="login-error"></p><button class="button primary">Sign in</button> <button class="text-btn" value="create">Create profile</button>
+<button type="button" class="text-btn" onclick="this.closest('dialog').close()">Continue as guest</button></fieldset></form></dialog></body>
 </html>
+
