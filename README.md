@@ -6,6 +6,16 @@ Identify one item, review its material and condition, then decide where it belon
 
 ![Desktop dashboard with scan and manual entry actions](screenshots/desktop.png)
 
+## Explore the 4.0 update
+
+- Drag the island to turn it. Use the expand button for pinch zoom, or focus the model and use the left and right arrows, plus, minus and Home. The sound button starts optional wind audio.
+- Open [Explore the journey](https://gogikarganesh1-tech.github.io/EcoRecover-AI/#explore) to follow one PET bottle through six scenes. Scroll or use the arrow buttons. This example never adds data to your account.
+- Open the [sorting guide](https://gogikarganesh1-tech.github.io/EcoRecover-AI/#guide) to inspect 12 sample objects. The illustrations represent material types and are independent of the photo recognition model.
+- Watch the [Eco garden](https://gogikarganesh1-tech.github.io/EcoRecover-AI/#garden) grow at 1, 3, 7, 14 and 30 distinct local recovery dates. Only confirmed entries count. Undoing or deleting the last confirmation on a date removes that day. The garden is virtual.
+- Under **Profile → Appearance**, choose automatic graphics, Low, Medium, High, Ultra or 2D. Set lighting to your theme, local time, day, dusk or night. Reduced motion turns off automatic animation. Devices with software graphics can tap **3D** to load the interactive view. A rendered illustration remains available without WebGL 2.
+
+If a previous installation shows **Update app**, tap it while online. The existing storage keys are unchanged. Back up your entries before clearing any browser data.
+
 ## Start in a browser
 
 1. Open **Scan** and choose a photo, take a picture or use **Manual entry**. Use one well-lit item on a plain background. Confirm or correct the suggestion. The camera cannot measure weight.
@@ -29,6 +39,19 @@ Guest history lives in localStorage. Local profiles use the v2 PBKDF2 and AES-GC
 Photos are downscaled and processed on the device. Saved records include the selected material, condition, weight, optional notes, result, a duplicate-detection fingerprint for photos and any accepted model metadata. The app does not store the photo. First use downloads approximately 24 MB. An installed service worker caches the shell and requested model files, subject to browser eviction. Refresh online and rescan if caching was interrupted. External maps, voice recognition and cloud features may require internet.
 
 Search sends a place to OpenStreetMap Nominatim or uses permission-based approximate coordinates. Overpass queries recycling locations within 10 km. The nearest 15 returned matches are shown from at most 60 results. Availability and completeness vary. Distance is approximate. Check with the collector before travel. [OpenStreetMap attribution](https://www.openstreetmap.org/copyright). Public endpoints are for modest use. Configure a dedicated provider before scaling. No background location collection.
+
+## Rebuilding the 3D scenes
+
+The deployed site includes the compiled module. Only developers changing the models need Node.js. From the repository root, run
+
+    npm install --no-save --package-lock=false three@0.170.0 esbuild@0.25.0
+    node scene/build.mjs
+
+Source is in scene/. The renderer shares one canvas, instances repeated geometry, pauses offscreen and caps drawing resolution. The scene controller in docs/static/js/experience.js coordinates navigation, controls, lighting, preferences, feedback and fallbacks.
+
+To refresh the illustrated fallback views, start Flask on port 5104. Install Playwright and Chromium as in [testing](TESTING.md), then run
+
+    python scene/posters.py island night litter garden0 garden1 garden2 garden3 garden4 garden5 bottle jar can paper box apple fabric tyre wood device battery glass sorting process bin
 
 ## Architecture
 
@@ -54,4 +77,4 @@ Cloud transfer is explicit. Sign in to a local profile and a cloud account. Uplo
 
 ## Credits
 
-[TrashNet](https://github.com/garythung/trashnet) by Gary Thung and Mindy Yang, MIT, license in training/. TensorFlow.js and WASM 4.22.0, MobileNet v1 1.0 224 from [TensorFlow model storage](https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_1.0_224/model.json) and ImageNet labels from @tensorflow-models/mobilenet 2.1.1 are bundled with an adapted inference wrapper. See LICENSE-Apache-2.0.txt. Lucide 0.468.0, Leaflet 1.9.4, fflate 0.8.2 and Supabase JS 2.49.8 licenses are included under static/vendor in docs. The landscape is original generated artwork.
+[TrashNet](https://github.com/garythung/trashnet) by Gary Thung and Mindy Yang, MIT, license in training/. TensorFlow.js and WASM 4.22.0, MobileNet v1 1.0 224 from [TensorFlow model storage](https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_1.0_224/model.json) and ImageNet labels from @tensorflow-models/mobilenet 2.1.1 are bundled with an adapted inference wrapper. See LICENSE-Apache-2.0.txt. Lucide 0.468.0, Leaflet 1.9.4, fflate 0.8.2 and Supabase JS 2.49.8 licenses are included under static/vendor in docs. The distant mountain backdrop is generated artwork. The interactive scenes use original geometry and animation with [Three.js r170](scene/THREE-LICENSE.txt). [Manrope](docs/static/assets/Manrope-OFL.txt) is bundled locally.

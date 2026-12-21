@@ -1,4 +1,4 @@
-# Verification for EcoRecover AI 3.0.0
+# Verification for EcoRecover AI 4.0.0
 
 ## Reproduce
 
@@ -6,20 +6,23 @@ Start Flask as described in README. Install Playwright and Chromium in a test en
 
     node --test tests/rules.cjs
     python -m pip install playwright
-    python -m playwright install chromium
+    python -m playwright install chromium webkit
     python smoke.py http://127.0.0.1:5000 /path/to/dataset-resized
     python tests/compatibility.py http://127.0.0.1:5000/
+    python tests/scenes.py http://127.0.0.1:5000/
+    python tests/webkit.py http://127.0.0.1:5000/ /path/to/dataset-resized
 
-Use an extracted [TrashNet resized dataset](https://github.com/garythung/trashnet/tree/master/data). Omitting the dataset argument skips real-photo inference. The tests use isolated profiles and create temporary screenshots, a workbook, CSV and print report. CHROME_BIN can point to an installed Chromium.
+Use an extracted [TrashNet resized dataset](https://github.com/garythung/trashnet/tree/master/data). Omitting the dataset argument skips real-photo inference. The tests use isolated profiles and create temporary screenshots, a workbook, CSV and print report. CHROME_BIN and WEBKIT_BIN can point to installed Playwright browser executables. The scene suite needs WebGL 2, including software WebGL on a headless test host.
 
 ## Local results
 
-- Four Node tests passed, including every material and condition combination, invalid choices, special collection overrides and weighted totals.
-- Emulated touch Chromium checked horizontal overflow across eight views at 320, 360, 375, 390, 393, 412, 430, 768, 1024, 1366 and 1920 CSS pixels. A separate language sweep used 320, 390, 768 and 1100 at each of three locales.
-- Checked guest entries, profile isolation and encrypted reload, edit, confirmation, favorites, deletion and undo, date selection, chart totals, rate snapshots and invalid photo handling. Compatibility tests read v2-format guest and encrypted data. A simulated video stream passed capture, rotation, crop and track cleanup.
-- Tested glass5.jpg online and paper10.jpg offline after the first model load. Verified offline reload at the scan deep link and manual saving. Fixed a fragment cache miss, overlapping mobile links and a review-dialog close race.
-- Inspected the generated PDF and reopened the Excel workbook. Test entries totaled 3.5 kg with 2.5 kg potentially recoverable and ₹30 from a user-provided rate.
-- One local mobile Lighthouse 12.8.2 development run scored 98 performance, 100 accessibility, 100 best practices and 100 SEO before the final formatting and calendar changes. This does not measure hosted latency, inference time or the performance of physical devices.
+- All four Node rule tests passed, including material and condition combinations, special collection, invalid choices and mass-weighted totals.
+- Touch Chromium checked all ten views for page overflow at 320, 360, 375, 390, 393, 412, 414, 430, 768, 1024, 1366 and 1920 CSS pixels in 2D. A separate sweep included English, Telugu and Hindi at 320, 390, 768 and 1100 pixels.
+- WebKit 26.5 with iPhone emulation rendered the island, handled gram conversion and recovery confirmation, updated the garden and recognized glass5.jpg. Ten views fit at 320, 390, 430, 844 landscape and 768 pixels.
+- The WebGL suite checked touch drag and two-finger zoom by comparing still renders. It covered scene changes, orientation, all six journey stages and twelve material objects, review, 1.234 kg to 1234 g and back, confirmation and undo, graphics choices, reduced motion, offline rendering and a simulated missing WebGL context.
+- Checked edits, deletion and undo, favorites, rate snapshots, export generation, profile isolation, calendar, v2 guest and encrypted migrations, and simulated camera capture, rotation, crop and track cleanup.
+- Chromium recognized glass5.jpg online and paper10.jpg after an offline reload. An additional in-place test populated v3.0.0 with a 1.4 kg entry and a cached model, accepted the worker update, disconnected and verified both the entry and paper recognition in v4.0.0.
+- One local Lighthouse 12.8.2 mobile run on the automatic, on-demand graphics path scored 93 performance, 100 accessibility, 100 best practices and 100 SEO. This is a development-server observation before final formatting and intro styling. It does not measure active 3D frame rate, hosted latency or physical phone performance.
 
 ## Model card
 

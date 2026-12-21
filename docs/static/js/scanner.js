@@ -111,9 +111,16 @@ function initScan() {
       c = $("#condition").value;
     $("#advice").textContent = m && c ? t(classify(m, c).next) : "";
   };
+  let oldUnit = "kg";
   $("#unit").onchange = () => {
     const grams = $("#unit").value === "g";
     const n = $("#weight");
+    if (n.value && oldUnit !== $("#unit").value) {
+      n.value = String(
+        Number((n.valueAsNumber * (grams ? 1000 : 0.001)).toPrecision(12)),
+      );
+    }
+    oldUnit = $("#unit").value;
     n.min = n.step = grams ? "1" : ".001";
     n.max = grams ? "100000000" : "100000";
   };
@@ -192,6 +199,7 @@ function initScan() {
         return;
       }
       editId = null;
+      Experience.pulse();
       if (batch.length) {
         closeSheet();
         $("#entry").reset();
@@ -259,18 +267,31 @@ function leaveScan() {
 window.addEventListener("pagehide", leaveScan);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && cameraStream) {
+    ++scanId;
     stopCamera();
-    if (page === "scan") render();
+    if (page === "scan") {
+      $("#aim").hidden = false;
+      $("#cameraBar").innerHTML =
+        btn("camera", "camera", "Camera", "primary") +
+        btn("gallery", "image-up", "Gallery") +
+        (batch.length ? btn("skip", "arrow-right", "Next", "link") : "");
+    }
   }
 });
 function statusText(s) {
+  $("#viewport")?.classList.toggle(
+    "scanning",
+    s === "Checking image…" || s.startsWith(t("Loading model")),
+  );
   if ($("#prediction")) $("#prediction").textContent = t(s);
 }
 async function startCamera() {
   const ticket = ++scanId;
+  $("#cameraBar").innerHTML = btn("cancelCamera", "x", "Close", "only");
   stopCamera();
   photo = null;
   hash = prediction = "";
+  statusText("");
   $("#preview").hidden = true;
   $("#aim").hidden = false;
   try {
@@ -278,8 +299,9 @@ async function startCamera() {
       video: { facingMode: { ideal: cameraSide }, width: { ideal: 1280 } },
       audio: false,
     });
-    if (ticket !== scanId) {
+    if (ticket !== scanId || document.hidden) {
       stream.getTracks().forEach((x) => x.stop());
+      if (ticket === scanId) throw Error();
       return;
     }
     cameraStream = stream;
@@ -311,6 +333,7 @@ async function nextPhoto() {
   stopCamera();
   photo = null;
   hash = prediction = "";
+  statusText("");
   $("#preview").hidden = true;
   $("#aim").hidden = false;
   try {
@@ -332,8 +355,11 @@ async function nextPhoto() {
     )
       throw Error();
     const img = await createImageBitmap(file);
-    if (ticket === scanId) acceptImage(img, img.width, img.height);
-    img.close();
+    try {
+      if (ticket === scanId) acceptImage(img, img.width, img.height);
+    } finally {
+      img.close();
+    }
   } catch {
     if (ticket !== scanId) return;
     statusText("Cannot open photo. Use JPG, PNG or WebP under 10 MB.");
@@ -435,6 +461,7 @@ async function analyzePhoto() {
       if (data.id !== id) return;
       clearTimeout(inferenceTimer);
       if (data.error) return fail();
+      statusText("");
       const { object, probability, ranks } = data;
       const names = {
         paper: "Paper",
@@ -483,7 +510,9 @@ async function analyzePhoto() {
               .slice(0, 3)
               .map(
                 (x) =>
-                  '<div class="between"><span>' +
+                  '<div class="between score" style="--score:' +
+                  Math.min(100, Math.max(0, x.p * 100)) +
+                  '%"><span>' +
                   t(names[x.name]) +
                   "</span><b>" +
                   fmt(x.p * 100, 1) +
