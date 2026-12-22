@@ -1,0 +1,26 @@
+name: Restore EcoRecover AI 3.0.0 as latest
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-3.yml']
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Promote the existing verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/releases/tags/v3.0.0" --jq .id)" = 490109956
+          test "$(gh api "$repo/commits/v3.0.0" --jq .sha)" = "fc4b0eea9110230a8e25ae3bc7c79eb8a0891308"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api -X PATCH "$repo/releases/490109956" -f make_latest=true --jq .html_url
+          for attempt in 1 2 3 4 5; do
+            if test "$(gh api "$repo/releases/latest" --jq .tag_name)" = v3.0.0; then exit 0; fi
+            sleep 5
+          done
+          exit 1

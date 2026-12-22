@@ -144,13 +144,9 @@ function modal(title, html) {
     html;
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
-  Experience.sync();
 }
 sheet.addEventListener("close", () => {
-  if (!sheet.open) {
-    sheet.innerHTML = "";
-    Experience.sync();
-  }
+  if (!sheet.open) sheet.innerHTML = "";
 });
 function closeSheet() {
   if (sheet.open) sheet.close();
@@ -170,8 +166,6 @@ const navs = {
   centres: ["map-pin", "Recycling centres"],
   guide: ["book-open", "Sorting guide"],
   rates: ["indian-rupee", "Scrap calculator"],
-  explore: ["globe", "Explore the journey"],
-  garden: ["sprout", "Eco garden"],
 };
 function navLink(k) {
   const [ic, s] = navs[k];
@@ -241,9 +235,7 @@ function render() {
     insights: insightsView,
     history: historyView,
     profile: profileView,
-    guide: () => Experience.library() + guideView(),
-    explore: Experience.exploreView,
-    garden: Experience.gardenView,
+    guide: guideView,
     centres: centresView,
     rates: ratesView,
   };
@@ -309,7 +301,6 @@ function render() {
   if (page === "guide") guideResults();
   if (page === "rates") quote();
   document.title = "EcoRecover AI · " + t(navs[page][1]);
-  Experience.afterRender();
 }
 function metric(ic, title, value, unit, n) {
   return (
@@ -381,7 +372,17 @@ function homeView() {
     ? Math.min(100, Math.floor((weekly / state.goal) * 100))
     : 0;
   return (
-    Experience.hero() +
+    '<section class="hero"><div><span class="pill">' +
+    icon("scan-line", 16) +
+    t("On-device AI") +
+    "</span><h2>" +
+    t("Give waste a") +
+    "<br>" +
+    t("second life.") +
+    '</h2><div class="row">' +
+    btn("photo", "scan-line", "Scan item", "white") +
+    btn("manual", "plus", "Manual entry", "frost") +
+    "</div></div></section>" +
     '<div class="between section"><h2>' +
     t("Your impact") +
     '</h2><a class="link" href="#insights">' +
@@ -424,7 +425,6 @@ function homeView() {
       icon("goal"),
     ) +
     "</div>" +
-    Experience.gardenLink() +
     '<div class="tools">' +
     ["centres", "rates", "guide"]
       .map(
@@ -704,7 +704,6 @@ function renderList() {
 }
 function resultHTML(x) {
   return (
-    Experience.result(x) +
     '<div class="result">' +
     badge(symbols[materials.indexOf(x.material)]) +
     "<h2>" +
@@ -755,14 +754,7 @@ function detail(x) {
       ]
         .map((a) => btn(...a, "soft", x.id))
         .join("") +
-      "</div>" +
-      (x.confirmed
-        ? '<a href="#garden" class="link">' +
-          icon("sprout") +
-          t("Eco garden") +
-          "</a>"
-        : "") +
-      '<a class="link" href="#centres">' +
+      '</div><a class="link" href="#centres">' +
       t("Recycling centres") +
       " ↗</a></div>",
   );
@@ -883,7 +875,6 @@ function profileView() {
               .join("") +
             "</select>",
         ) +
-        Experience.preferences() +
         Object.entries({
           solid: "Reduce transparency",
           motion: "Reduce motion",
@@ -976,7 +967,6 @@ window.addEventListener("beforeinstallprompt", (e) => {
   promptInstall = e;
 });
 async function click(a, v) {
-  if (Experience.action(a, v)) return;
   const x = state.entries.find((x) => x.id === v);
   switch (a) {
     case "close":
@@ -1003,7 +993,6 @@ async function click(a, v) {
       applyTheme();
       $("[data-a=theme]").innerHTML = icon(theme === "dark" ? "sun" : "moon");
       if ($("#appearance")) $("#appearance").value = theme;
-      Experience.sync();
       return;
     case "more":
       modal(
@@ -1069,9 +1058,7 @@ async function click(a, v) {
         })
       ) {
         render();
-        const saved = state.entries.find((i) => i.id === v);
-        detail(saved);
-        if (a === "confirm" && saved.confirmed) Experience.celebrate();
+        detail(state.entries.find((i) => i.id === v));
       }
       return;
     case "edit":

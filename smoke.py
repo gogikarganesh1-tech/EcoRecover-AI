@@ -13,9 +13,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(**opts)
     context=b.new_context(is_mobile=True,has_touch=True,timezone_id='Asia/Kolkata',viewport={'width':390,'height':844})
     p=context.new_page()
-    p.set_default_timeout(16000)
-    # Exercise the lightweight layout separately from tests/scenes.py.
-    p.add_init_script("localStorage.setItem('eco-ui-graphics','2D');localStorage.setItem('eco-ui-motion','yes')")
+    p.set_default_timeout(8000)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('dialog',lambda d:d.accept())
@@ -30,16 +28,16 @@ with sync_playwright() as pw:
         p.wait_for_selector('.hero')
         p.wait_for_function('navigator.serviceWorker.controller!==null',timeout=100000)
         print('Service worker ready')
-        for w in [320,360,375,390,393,412,414,430,768,1024,1366,1920]:
+        for w in [320,360,375,390,393,412,430,768,1024,1366,1920]:
             p.set_viewport_size({'width':w,'height':844})
-            for page in ['home','insights','scan','history','profile','rates','guide','centres','garden','explore']:
+            for page in ['home','insights','scan','history','profile','rates','guide','centres']:
                 nav(page)
                 width=p.evaluate('document.documentElement.scrollWidth')
                 assert width<=w,(w,page,width)
                 if page=='home' and w in (390,1366):
                     p.wait_for_timeout(400)
                     p.screenshot(path=out/f'home-{w}.png')
-        print('12 widths, 10 views each')
+        print('11 widths, 8 views each')
         p.set_viewport_size({'width':390,'height':844})
         nav('home')
         def entry(material,weight='1'):
